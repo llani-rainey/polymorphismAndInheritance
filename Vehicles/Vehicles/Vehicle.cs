@@ -19,21 +19,58 @@ namespace Vehicles
         public string Make { get; set; }
         public string Model { get; set; }
         public int Speed { get; set; }
-
-        protected Vehicle(string make, string model, int speed)
+        public Engine EngineType { get; set; }
+        protected Vehicle(string make, string model, Engine engineType)
         {
             Make = make;
             Model = model;
-            Speed = speed;
+            EngineType = engineType;
         }
 
+        public void StartEngine()
+        {
+            EngineType.Start(); // its EngineType because Engine is a blueprint, you cant tell a blueprint to start, EngineType is the Property (the actual Engine sitting under the hood of this specific vehicle) 
+        }
+
+        public void Drive()
+        {
+            if (EngineType.Running)
+            {
+
+                Accelerate();
+            }
+            else
+            { 
+                Console.WriteLine($"{Make} {Model} is not running.");
+            }
+        }
+        protected abstract void Accelerate();
+        
     }
 
     public class Car : Vehicle
 
     {
-        public Car(string make, string model, int speed)
-            : base(make, model, speed) { }
+        public Car(string make, string model)
+            : base(make, model, new CarEngine()) { }
+
+        protected override void Accelerate()
+        {
+            string message = $"{Make} {Model} speed: ";
+            // Using your property names: EngineType.Fuel and EngineType.Horsepower
+            double fuelMod = EngineType.Fuel switch
+            {
+                FuelType.Unleaded => 1.5D,
+                FuelType.Leaded => 1.2D,
+                FuelType.Diesel => 1.8D,
+                _ => throw new InvalidOperationException($"Unexpected value: {EngineType.Fuel}")
+            };
+
+            for (int i = 0; i < 10; i++)
+            {
+                Console.WriteLine($"{message}{((EngineType.Horsepower * fuelMod) * Math.Exp(Math.Sqrt(i)) / 2):F2}mph");
+            }
+        }
 
     }
 
@@ -41,10 +78,27 @@ namespace Vehicles
     {
 
         public bool HasSidecar { get; set; }
-        public Motorcycle(string make, string model, int speed, bool hasSidecar)
-            : base(make, model, speed) 
+        public Motorcycle(string make, string model, bool hasSidecar)
+            : base(make, model, new MotorcycleEngine()) 
         {
-            hasSidecar = hasSidecar;
+            HasSidecar = hasSidecar;
+        }
+        protected override void Accelerate()
+        {
+            string message = $"{Make} {Model} speed: ";
+            double fuelMod = EngineType.Fuel switch
+            {
+                FuelType.Unleaded => 1.5D,
+                FuelType.Leaded => 1.2D,
+                FuelType.Diesel => 1.8D,
+                _ => throw new InvalidOperationException($"Unexpected value: {EngineType.Fuel}")
+            };
+
+            for (int i = 0; i < 10; i++)
+            {
+                // Note the sidecar math at the end!
+                Console.WriteLine($"{message}{((EngineType.Horsepower * fuelMod) * Math.Exp(Math.Sqrt(i)) / 2) * (HasSidecar ? 0.8 : 1.0):F2}mph");
+            }
         }
     }
     
@@ -57,6 +111,10 @@ namespace Vehicles
         {
             Horsepower = horsepower;
             Fuel = fuel;
+        }
+        public void Start()
+        {
+            this.Running = true;
         }
     }
 
